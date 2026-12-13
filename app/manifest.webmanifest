@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Dove ho parcheggiato",
+  "short_name": "Parcheggio",
+  "description": "Salva la posizione dell'auto e ritrovala con la mappa, anche senza rete.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1456a8",
+  "background_color": "#1456a8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "parcheggio",
+  "description": "",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type":"module",
+   "scripts": {
+    "ftp-sync": "node ../minimo/dev-tools/ftp-sync/index.mjs",
+    "ftp-sync (simulazione)": "node ../minimo/dev-tools/ftp-sync/index.mjs --dry-run"
+  }
+}

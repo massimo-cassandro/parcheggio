@@ -1,0 +1,10 @@
+# Dove ho parcheggiato: intestazioni di cache.
+# I file dell'app hanno nomi fissi (senza hash): il browser deve ricontrollarli a ogni richiesta
+# (no-cache = usa la copia solo dopo aver verificato con il server, risposta 304 se invariata).
+# L'aggiornamento vero e proprio è gestito dal service worker (VERSION in sw.js).
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css|webmanifest)$">
+    Header set Cache-Control "no-cache"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>

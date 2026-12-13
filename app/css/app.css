@@ -1,0 +1,373 @@
+/*
+  Dove ho parcheggiato
+  Palette: asfalto, blu dei cartelli di parcheggio, giallo della segnaletica.
+  Il giallo compare solo nell'avviso "offline".
+*/
+
+:root {
+  --blu: #1456a8;
+  --blu-vivo: #1f6fd6;
+  --testo: #1e2227;
+  --testo-tenue: #59616b;
+  --carta: #f5f6f7;
+  --campo: #ffffff;
+  --bordo: #d3d8de;
+  --giallo: #f5c518;
+  --errore: #b3261e;
+  --errore-sfondo: #fbe9e7;
+  --focus: #1e2227;
+  --testo-secondario: #1456a8;
+
+  --font: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --testo: #eef0f2;
+    --testo-tenue: #a3abb5;
+    --carta: #1b1f24;
+    --campo: #262b31;
+    --bordo: #3b434c;
+    --errore: #ff8a80;
+    --errore-sfondo: #3a1f1d;
+    --focus: #ffffff;
+    --testo-secondario: #8ab8f5;
+    --blu: #5b9cf0;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--testo);
+  background: var(--carta);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Layout: mappa sopra, pannello sotto ---------- */
+
+.app {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  height: 100dvh;
+}
+
+.map-wrap {
+  position: relative;
+  min-height: 0;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;   /* contiene gli z-index interni di Leaflet */
+  background: #dfe3e6;
+}
+
+.panel {
+  position: relative;
+  z-index: 2;
+  margin-top: -16px;
+  padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  background: var(--carta);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.18);
+  max-height: 62dvh;
+  overflow-y: auto;
+}
+
+/* ---------- Testo ---------- */
+
+h1,
+h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+.detail {
+  margin: 0 0 4px;
+  color: var(--testo-tenue);
+  font-size: 0.9375rem;
+}
+
+.address {
+  margin: 0 0 2px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.detail--coords {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  word-break: break-word;
+}
+
+.note {
+  margin: 8px 0 4px;
+  padding: 8px 12px;
+  background: var(--campo);
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--testo-tenue);
+}
+
+.msg {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--errore-sfondo);
+  color: var(--errore);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ---------- Campi e pulsanti ---------- */
+
+.field {
+  display: block;
+  margin: 12px 0 4px;
+}
+
+.field > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--testo-tenue);
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;   /* evita lo zoom automatico su iOS */
+  color: var(--testo);
+  background: var(--campo);
+  border: 1.5px solid var(--bordo);
+  border-radius: 12px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.row > .btn {
+  flex: 1 1 140px;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: box-shadow 0.08s ease;
+}
+
+/*
+  Feedback alla pressione senza trasformazioni né filtri: scale() su Android faceva ridisegnare
+  bordo e testo a ogni frame, con un tremolio visibile (soprattutto sui link che aprono un'altra app).
+  Una velatura interna nel colore del testo funziona su tutti i tipi di pulsante e in entrambi i temi.
+*/
+.btn:active {
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.btn--primary {
+  color: #fff;
+  background: var(--blu-vivo);
+}
+
+.btn--secondary {
+  color: var(--testo-secondario);
+  background: transparent;
+  border-color: var(--testo-secondario);
+}
+
+.btn--ghost {
+  min-height: 46px;
+  color: var(--testo);
+  background: transparent;
+}
+
+.btn--danger {
+  color: var(--errore);
+}
+
+.btn--danger-solid {
+  color: #fff;
+  background: #b3261e;
+}
+
+.confirm {
+  padding: 12px;
+  border: 1.5px solid var(--errore);
+  border-radius: 14px;
+}
+
+.confirm p {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Marker e pin ---------- */
+
+.pin svg {
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.pin--center {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 52px;
+  margin: -52px 0 0 -22px;   /* la punta del pin coincide con il centro della mappa */
+  display: none;
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.pin--center::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 14px;
+  height: 5px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+body[data-view="draft"][data-mode="pick"] .pin--center {
+  display: block;
+}
+
+.pin--center.is-moving {
+  transform: translateY(-10px);
+}
+
+.accuracy-circle {
+  stroke: var(--blu-vivo);
+  fill: var(--blu-vivo);
+  fill-opacity: 0.14;
+}
+
+/* ---------- Versione dell'app ---------- */
+
+.version {
+  margin: 10px 0 0;
+  text-align: right;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--testo-tenue);
+}
+
+/* ---------- Avviso offline ---------- */
+
+.chip {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  right: 64px;
+  margin: 0;
+  padding: 6px 12px;
+  width: fit-content;
+  max-width: calc(100% - 76px);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1e2227;
+  background: var(--giallo);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .pin--center {
+    transition: none;
+  }
+}
+
+@media (min-width: 720px) {
+  /* Su schermi larghi il pannello diventa una colonna a sinistra */
+  .app {
+    grid-template-rows: none;
+    grid-template-columns: 380px minmax(0, 1fr);
+    grid-template-areas: "panel map";
+  }
+
+  .panel {
+    grid-area: panel;
+    margin: 0;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .map-wrap {
+    grid-area: map;
+  }
+}
